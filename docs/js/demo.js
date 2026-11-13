@@ -555,3 +555,11 @@
   render();
   if (!reduceMotion) setPlaying(true);
 })();
+
+// An anonymous count on GoatCounter (no cookies) when someone opens the store page
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="https://apps.garmin.com/"]');
+  if (a && window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path: "store-link", event: true });
+  }
+});

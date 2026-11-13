@@ -32,7 +32,7 @@ The [race prep page](https://howfar-garmin.github.io/howfar/prepare.html) turns 
 
 ## Privacy
 
-HowFar collects nothing. What it learns stays on your watch, and the race prep page works without uploading anything. Its optional "Add huts and villages" button asks OpenStreetMap what's around your course, sending only the corners of a rectangle around it.
+HowFar collects nothing. What it learns stays on your watch, and the race prep page works without uploading anything. Its optional "Add huts and villages" button asks OpenStreetMap what's around your course, sending only the corners of a rectangle around it. The website counts visits, and how many courses are opened, profiles copied and course files downloaded, with [GoatCounter](https://www.goatcounter.com): no cookies, and nothing about you or your course.
 
 ## Developers
 

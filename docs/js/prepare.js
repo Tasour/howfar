@@ -74,6 +74,11 @@ async function parse(file) {
   return core.readFitMessages(messages);
 }
 
+/** An anonymous count on GoatCounter (no cookies), only of what happened: never a name or a file. */
+function count(event) {
+  try { window.goatcounter?.count?.({ path: event, event: true }); } catch (e) {}
+}
+
 async function copyText(text, button) {
   const done = (label) => { button.textContent = label; setTimeout(() => (button.textContent = _t("Copy")), 1800); };
   try {
@@ -389,6 +394,7 @@ $("courseFit").addEventListener("click", async (e) => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    count("fit-downloaded");
   } catch (err) {
     status($("addStatus"), _t("Couldn't make the FIT file: {why}", { why: err.message }), true);
   } finally {
@@ -471,6 +477,7 @@ async function addCourseFile(fileList) {
     $("courseSaved").textContent = "";
     recomputeCourse();
     status(st, "");
+    count("course-opened");
   } catch (e) {
     status(st, e.message, true);
   }
@@ -481,7 +488,10 @@ $("courseMax").addEventListener("change", () => {
   recomputeCourse();
 });
 renamer("course", course, _t("Untitled course"));
-$("courseCopy").addEventListener("click", (e) => copyText($("courseText").textContent, e.currentTarget));
+$("courseCopy").addEventListener("click", (e) => {
+  copyText($("courseText").textContent, e.currentTarget);
+  count("profile-copied");
+});
 /** The course's track, thinned to a point every 10 m or more and rounded, so a saved course
  *  can be opened and changed again without its file: [[dist, alt, lat, lon], ...]. */
 function compactTrack(points) {
