@@ -247,12 +247,13 @@ window._t=function(s,v){var x=window.HOWFAR_T[s]||s;return v?x.replace(/\{(\w+)\
 <div aria-label="Zählt bis" class="seg" role="group">
 <button aria-pressed="false" data-target="main" type="button">Hauptkontrollpunkte</button>
 <button aria-pressed="true" data-target="all" type="button">Jeder Punkt</button>
+<button aria-pressed="false" data-target="finish" type="button">Nur das Ziel</button>
 </div>
 <div class="legend" id="errLegend"></div>
 </div>
 <div class="chart-box" id="errBox"><svg aria-label="How far off each prediction was during the race" class="wide" id="err" role="img" viewbox="0 0 1000 340"></svg></div>
 <details class="more"><summary>So liest du dieses Diagramm</summary>
-<p class="small muted">An jedem Punkt der Strecke: die von HowFar vorhergesagte Zeit (vor dem Runden) bis zum nächsten Hauptkontrollpunkt, dem der großen Zahl, minus die Zeit, die es wirklich gedauert hat (ohne Pausen). Über null warst du früher da als vorhergesagt, unter null später. Das grüne Band ist ±5 Minuten, und der Punkt zeigt, wo du bist, mit derselben Zahl wie „HowFar lag daneben um“. Sieh, wie der Fehler schrumpft, je näher jeder Kontrollpunkt kommt, und wie viel näher HowFar bleibt als das Durchschnittstempo, das nichts von den kommenden Anstiegen weiß. Mit <i>Aus früheren Rennen gelernt</i> erinnert sich HowFar (die blaue Linie und die Uhr oben) auch an ein früheres Rennen, den TORX100 2025: dieselben Berge, ein Jahr zuvor. Das hilft am Anfang, bevor es dich heute laufen gesehen hat. Nach den ersten etwa 10 km richtet es sich danach, wie du dich heute bewegst, und die Linie ist fast dieselbe wie beim ersten Rennen. Mit <i>Jeder Punkt</i> zählt jede Linie bis zum nächsten Punkt, auch zu Nebenpunkten (die grauen Zeiten, die die Uhr für sie zeigt), und der Punkt entspricht der Zeile „Bis …“ unter „HowFar lag daneben um“.</p>
+<p class="small muted">An jedem Punkt der Strecke: die von HowFar vorhergesagte Zeit (vor dem Runden) bis zum nächsten Hauptkontrollpunkt, dem der großen Zahl, minus die Zeit, die es wirklich gedauert hat (ohne Pausen). Über null warst du früher da als vorhergesagt, unter null später. Das grüne Band ist ±5 Minuten, und der Punkt zeigt, wo du bist, mit derselben Zahl wie „HowFar lag daneben um“. Sieh, wie der Fehler schrumpft, je näher jeder Kontrollpunkt kommt, und wie viel näher HowFar bleibt als das Durchschnittstempo, das nichts von den kommenden Anstiegen weiß. Mit <i>Aus früheren Rennen gelernt</i> erinnert sich HowFar (die blaue Linie und die Uhr oben) auch an ein früheres Rennen, den TORX100 2025: dieselben Berge, ein Jahr zuvor. Das hilft am Anfang, bevor es dich heute laufen gesehen hat. Nach den ersten etwa 10 km richtet es sich danach, wie du dich heute bewegst, und die Linie ist fast dieselbe wie beim ersten Rennen. Mit <i>Jeder Punkt</i> zählt jede Linie bis zum nächsten Punkt, auch zu Nebenpunkten (die grauen Zeiten, die die Uhr für sie zeigt), und der Punkt entspricht der Zeile „Bis …“ unter „HowFar lag daneben um“. Mit <i>Nur das Ziel</i> zählt jede Linie bis zum Ende dieses Abschnitts, Valgrisenche, als gäbe es unterwegs keine Checkpoints, und das Diagramm reicht bis 3 Stunden Abweichung: So weit voraus liegt jede Vorhersage oft eine Stunde oder mehr daneben. Deshalb zählt HowFar bis zum nächsten Checkpoint.</p>
 </details>
 </div>
 <div class="demo-notes">
@@ -409,7 +410,7 @@ window._t=function(s,v){var x=window.HOWFAR_T[s]||s;return v?x.replace(/\{(\w+)\
 <span class="foot-tags" translate="no">#ultratrail #trailrunning #ultrarunning #skyrunning #mountainrunning #garmin #connectiq</span>
 </div>
 </footer>
-<script src="../demo/torx-s1.js?v=29"></script>
-<script src="../js/demo.js?v=60"></script>
+<script src="../demo/torx-s1.js?v=30"></script>
+<script src="../js/demo.js?v=61"></script>
 </body>
 </html>

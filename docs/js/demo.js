@@ -73,12 +73,19 @@
   // the prediction before rounding (the chart), and as the watch shows it (watch and readout)
   function eta(f, id) { return f[ETA0 + idx[id]]; }
   // the error, stops not counted: to the next main checkpoint, the one the big number counts down
-  // to (the readout, and the chart by default), or to the next point, minor ones too (the chart's
-  // "every point" switch: the grey "in" times on the watch)
-  var EXTRA = ETA0 + C.length + 1;
+  // to (the readout, and the chart by default), to the next point, minor ones too (the chart's
+  // "every point" switch: the grey "in" times on the watch), or to the finish (as if the course
+  // had no checkpoints on the way)
+  var EXTRA = ETA0 + C.length + 1, FINISH = ETA0 + C.length + 3;
   function err(f, id) { return eta(f, id) + f[EXTRA][idx[id]] - moving(f); }
-  function errTo(f, id) { return state.target === "all" ? eta(f, id) - (f[ACT] - f[STOPA]) : err(f, id); }
-  function target(f) { return state.target === "all" ? f[K] : mainFrom(f[K]); }
+  function toFinish(f, id) {
+    var w = WP[WP.length - 1];
+    return eta(f, id) + f[FINISH][idx[id]] - ((w.arrive - f[T]) - (w.stops - f[STOPS]));
+  }
+  function errTo(f, id) {
+    return state.target === "all" ? eta(f, id) - (f[ACT] - f[STOPA]) : state.target === "finish" ? toFinish(f, id) : err(f, id);
+  }
+  function target(f) { return state.target === "all" ? f[K] : state.target === "finish" ? WP.length - 1 : mainFrom(f[K]); }
   function moving(f) {
     var m = mainFrom(f[K]);
     return m === f[K] ? f[ACT] - f[STOPA] : (WP[m].arrive - f[T]) - (WP[m].stops - f[STOPS]);
@@ -343,16 +350,28 @@
   }
   function ry(m) { m = Math.max(R.y0, Math.min(R.y1, m)); return R.t + ((R.y1 - m) / (R.y1 - R.y0)) * (R.H - R.t - R.b); }
   var errCursor, errDot, errVal;
+  // minutes off, top and bottom of the chart and its grid lines: the finish is hours away at first
+  function scale() {
+    var far = state.target === "finish";
+    R.y0 = far ? -180 : -30; R.y1 = -R.y0;
+    return far ? [-180, -120, -60, 0, 60, 120, 180] : [-30, -15, -5, 0, 5, 15, 30];
+  }
 
   function seriesPoints(id) {
     return F.map(function (f) { return rx(f[CD]).toFixed(1) + "," + ry(errTo(f, id) / 60).toFixed(1); }).join(" ");
   }
-  // the lines and the checkpoints they count down to, redrawn when the switch changes
-  var errSeries;
+  // the grid, the lines and the checkpoints they count down to, redrawn when the switch changes
+  var errGrid, errSeries;
   function drawSeries() {
-    while (errSeries.firstChild) errSeries.removeChild(errSeries.firstChild);
+    [errGrid, errSeries].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
+    el("rect", { x: R.l, y: ry(5), width: R.W - R.l - R.r, height: ry(-5) - ry(5), fill: "var(--band)" }, errGrid);
+    scale().forEach(function (m) {
+      el("line", { x1: R.l, x2: R.W - R.r, y1: ry(m), y2: ry(m), stroke: m === 0 ? "var(--ink-3)" : "var(--line-soft)", "stroke-width": 1 }, errGrid);
+      txt(errGrid, R.l - 8, ry(m) + 4, (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m), { "text-anchor": "end" });
+    });
     WP.forEach(function (w, i) {
-      if (i < D.firstWaypoint || w.arrive == null || (w.minor && state.target === "main")) return;
+      if (i < D.firstWaypoint || w.arrive == null || (w.minor && state.target === "main")
+          || (state.target === "finish" && i < WP.length - 1)) return;
       el("line", { x1: rx(w.d), x2: rx(w.d), y1: R.t, y2: R.H - R.b, stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": w.minor ? "1 4" : "2 4" }, errSeries);
     });
     shownSteps().forEach(function (id) {
@@ -368,11 +387,7 @@
   }
   function drawError() {
     var svg = $("err");
-    el("rect", { x: R.l, y: ry(5), width: R.W - R.l - R.r, height: ry(-5) - ry(5), fill: "var(--band)" }, svg);
-    [-30, -15, -5, 0, 5, 15, 30].forEach(function (m) {
-      el("line", { x1: R.l, x2: R.W - R.r, y1: ry(m), y2: ry(m), stroke: m === 0 ? "var(--ink-3)" : "var(--line-soft)", "stroke-width": 1 }, svg);
-      txt(svg, R.l - 8, ry(m) + 4, (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m), { "text-anchor": "end" });
-    });
+    errGrid = el("g", {}, svg);
     // which side of zero means what, before the first checkpoint where there is no line yet
     txt(svg, R.l + 8, ry(0) - 6, _t("earlier"), { fill: "var(--ink-2)" });
     txt(svg, R.l + 8, ry(0) + 15, _t("later"), { fill: "var(--ink-2)" });

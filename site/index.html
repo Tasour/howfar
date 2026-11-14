@@ -265,12 +265,13 @@
           <div class="seg" role="group" aria-label="Count down to">
             <button type="button" data-target="main" aria-pressed="false">Main checkpoints</button>
             <button type="button" data-target="all" aria-pressed="true">Every checkpoint</button>
+            <button type="button" data-target="finish" aria-pressed="false">Only the finish</button>
           </div>
           <div class="legend" id="errLegend"></div>
         </div>
         <div class="chart-box" id="errBox"><svg id="err" class="wide" viewBox="0 0 1000 340" role="img" aria-label="How far off each prediction was during the race"></svg></div>
         <details class="more"><summary>How to read this chart</summary>
-        <p class="small muted">At each point of the course: the time HowFar predicted (before rounding) to the next main checkpoint, the one the big number counts down to, minus the time it really took (stops not counted). Above zero, you arrived sooner than predicted; below zero, later. The green band is ±5 minutes, and the dot marks where you are, with the same number as “HowFar was off by”. See how the error shrinks as each checkpoint gets closer, and how much closer HowFar stays than the average pace, which knows nothing about the climbs ahead. With <i>Learned from past races</i>, HowFar (the blue line, and the watch above) also remembers one earlier race, TORX100 2025: the same mountains, a year before. That helps at the start, before it has seen you run today. After the first 10 km or so it goes by how you're moving today, and the line is almost the same as for a first race. With <i>Every checkpoint</i>, each line counts down to the next point, minor ones too (the grey times the watch shows for them), and the dot matches the “To …” line under “HowFar was off by”.</p>
+        <p class="small muted">At each point of the course: the time HowFar predicted (before rounding) to the next main checkpoint, the one the big number counts down to, minus the time it really took (stops not counted). Above zero, you arrived sooner than predicted; below zero, later. The green band is ±5 minutes, and the dot marks where you are, with the same number as “HowFar was off by”. See how the error shrinks as each checkpoint gets closer, and how much closer HowFar stays than the average pace, which knows nothing about the climbs ahead. With <i>Learned from past races</i>, HowFar (the blue line, and the watch above) also remembers one earlier race, TORX100 2025: the same mountains, a year before. That helps at the start, before it has seen you run today. After the first 10 km or so it goes by how you're moving today, and the line is almost the same as for a first race. With <i>Every checkpoint</i>, each line counts down to the next point, minor ones too (the grey times the watch shows for them), and the dot matches the “To …” line under “HowFar was off by”. With <i>Only the finish</i>, each line counts down to the end of this section, Valgrisenche, as if there were no checkpoints on the way, and the chart goes to 3 hours off: that far ahead, every prediction is often an hour or more off. That's why HowFar counts down to the next checkpoint.</p>
         </details>
       </div>
       <div class="demo-notes">
@@ -434,7 +435,7 @@
   </div>
 </footer>
 
-<script src="demo/torx-s1.js?v=29"></script>
-<script src="js/demo.js?v=60"></script>
+<script src="demo/torx-s1.js?v=30"></script>
+<script src="js/demo.js?v=61"></script>
 </body>
 </html>
