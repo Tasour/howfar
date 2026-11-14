@@ -364,8 +364,9 @@
   var errGrid, errSeries;
   function drawSeries() {
     [errGrid, errSeries].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
+    var ticks = scale();  // first: the band and the lines below are drawn to this scale
     el("rect", { x: R.l, y: ry(5), width: R.W - R.l - R.r, height: ry(-5) - ry(5), fill: "var(--band)" }, errGrid);
-    scale().forEach(function (m) {
+    ticks.forEach(function (m) {
       el("line", { x1: R.l, x2: R.W - R.r, y1: ry(m), y2: ry(m), stroke: m === 0 ? "var(--ink-3)" : "var(--line-soft)", "stroke-width": 1 }, errGrid);
       txt(errGrid, R.l - 8, ry(m) + 4, (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m), { "text-anchor": "end" });
     });
