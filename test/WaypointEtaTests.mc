@@ -1,6 +1,8 @@
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Test;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 
 // Same cases as tools/tests/test_tools.py, run on the watch code (monkeyc -t, then the simulator).
 
@@ -443,6 +445,51 @@ function testProfileGradesToHalfPercent(logger as Test.Logger) as Boolean {
     Test.assert(p.update("X", 300.0, 300.0, 0.0, 1.0));
     var t = est.timeForGrade(100.0, 3.5, 1.0) + est.timeForGrade(100.0, -3.5, 1.0) + est.timeForGrade(100.0, 63.5, 1.0);
     Test.assert(near(p.remainingTime(300.0, est, 1.0), t, 0.01));
+    return true;
+}
+
+(:test)
+function testMarginText(logger as Test.Logger) as Boolean {
+    Test.assert(WpUtil.marginText(300).equals("+5 min"));
+    Test.assert(WpUtil.marginText(0).equals("+0 min"));
+    Test.assert(WpUtil.marginText(-120).equals("-2 min"));
+    Test.assert(WpUtil.marginText(-30).equals("-1 min"));
+    Test.assert(WpUtil.marginText(29).equals("+0 min"));
+    return true;
+}
+
+(:test :full)
+function testCutoffPlanParsesAndMatches(logger as Test.Logger) as Boolean {
+    var p = new CutoffPlan("CP1|16:00; +Rel point | +2:30 ; Bad; X; CP2|25:30; CP3|24:60");
+    Test.assert(p.size() == 3);
+    Test.assert(p.find("cp1") == 0);
+    Test.assert(p.find("CP1 checkpoint") == 0);
+    Test.assert(p.find("Rel point") == 1);
+    Test.assert(p.find("CP2") == 2);
+    Test.assert(p.find("Unknown") == null);
+    Test.assert(p.find(null) == null);
+    Test.assert(p.isRelativeAt(1) && p.minutesAt(1) == 150);
+    Test.assert(!p.isRelativeAt(0) && p.minutesAt(0) == 960);
+    Test.assert(!p.isRelativeAt(2) && p.minutesAt(2) == 25 * 60 + 30);
+    return true;
+}
+
+(:test :full)
+function testCutoffTargetEpoch(logger as Test.Logger) as Boolean {
+    var start = 1700000000;
+    var p = new CutoffPlan("Rel|+1:30;Abs|01:00;Next|25:30");
+    var rel = p.find("Rel") as Number;
+    Test.assert(p.targetEpoch(rel, start) == start + 5400);
+    var info = Gregorian.info(new Time.Moment(start), Time.FORMAT_SHORT);
+    var secOfDay = (info.hour as Number) * 3600 + (info.min as Number) * 60 + (info.sec as Number);
+    var dayStart = start - secOfDay;
+    var absTarget = dayStart + 3600;
+    if (3600 < secOfDay) {
+        absTarget += 86400;
+    }
+    Test.assert(p.targetEpoch(p.find("Abs") as Number, start) == absTarget);
+    var nextTarget = dayStart + 86400 + (25 * 60 + 30 - 1440) * 60;
+    Test.assert(p.targetEpoch(p.find("Next") as Number, start) == nextTarget);
     return true;
 }
 

@@ -58,6 +58,13 @@ module WpUtil {
         return seconds < 2700 ? 0 : (seconds < 7200 ? 1 : 2);
     }
 
+    // Cutoff margin: +05 min (5 minutes before the limit), -02 min (2 minutes past it)
+    function marginText(seconds as Number) as String {
+        var a = seconds < 0 ? -seconds : seconds;
+        var m = (a + 30) / 60;
+        return (seconds < 0 ? "-" : "+") + m.format("%d") + " min";
+    }
+
     function formatClock(seconds as Number) as String {
         var info = Gregorian.info(Time.now().add(new Time.Duration(seconds)), Time.FORMAT_SHORT);
         var step = etaStep(seconds) >= 300 ? etaStep(seconds) / 60 : 1;

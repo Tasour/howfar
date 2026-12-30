@@ -1,6 +1,8 @@
 <strings>
     <string id="CourseProfileTitle">Profilo del percorso</string>
     <string id="ResetModelTitle">Dimentica quanto imparato dalle corse passate</string>
+    <string id="CutoffPlanTitle">Limiti orari (Nome|HH:MM;...)</string>
+    <string id="Cutoff">limite</string>
     <string id="Then">poi</string>
     <string id="In">tra</string>
     <string id="Learning">(imparo)</string>

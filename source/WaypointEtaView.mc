@@ -1,9 +1,11 @@
 import Toybox.Activity;
 import Toybox.Application;
+import Toybox.Attention;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 // Per-second logic mirrors FieldLogic in tools/wpeta/field.py.
@@ -35,6 +37,13 @@ class WaypointEtaView extends WatchUi.DataField {
     (:full) hidden var _minorNames as Array<String> = [] as Array<String>;  // the first minor points on the way
     (:full) hidden var _minorSecs as Array<Number> = [] as Array<Number>;   // ... and the time to each, from now
     (:full) hidden var _minorCount as Number = 0;                            // all of them, before the main checkpoint
+    (:full) hidden var _cutoffPlan as CutoffPlan?;
+    (:full) hidden var _cutoffMarginSec as Number?;
+    (:full) hidden var _cutoffTarget as Number?;
+    (:full) hidden var _cutoffAlert as Number = 0;
+    (:full) hidden var _startEpoch as Number?;
+    (:full) hidden var _cutoffWord as String = "cutoff";
+    (:full) const CUTOFF_WARN_SEC = 600;  // 10 minutes: amber and a single vibration
     hidden var _smoothSpeed as Float?;
     hidden var _lastName as String?;
     hidden var _lastDist as Float = 0.0;
@@ -64,6 +73,7 @@ class WaypointEtaView extends WatchUi.DataField {
 
         _model.invalidate();
         loadProfile();
+        loadCutoff();
     }
 
     function compute(info as Activity.Info) as Void {
@@ -89,6 +99,7 @@ class WaypointEtaView extends WatchUi.DataField {
             _etaSec = null;
             _smoothSpeed = null;
             clearList();
+            updateCutoff(info);
             return;
         }
 
@@ -144,6 +155,7 @@ class WaypointEtaView extends WatchUi.DataField {
         if (_usingProfile) {
             updateList(scale);
         }
+        updateCutoff(info);
     }
 
     // Activity saved or discarded: learn from it if it was a real run, then start fresh
@@ -163,6 +175,7 @@ class WaypointEtaView extends WatchUi.DataField {
         _lastDist = 0.0;
         _etaSec = null;
         clearList();
+        clearCutoffState();
     }
 
     // --- the course profile and the list (full build)
@@ -195,6 +208,116 @@ class WaypointEtaView extends WatchUi.DataField {
         if (profile != null) {
             profile.reset();
         }
+    }
+
+    // --- cutoffs (full build; the lite build has no room for the cutoff plan)
+
+    (:full)
+    hidden function loadCutoff() as Void {
+        _cutoffPlan = null;
+        _cutoffWord = WatchUi.loadResource(Rez.Strings.Cutoff) as String;
+        var p = Application.Properties.getValue("cutoffPlan");
+        if (p instanceof String && (p as String).length() > 0) {
+            var plan = new CutoffPlan(p as String);
+            if (plan.isLoaded()) {
+                _cutoffPlan = plan;
+            }
+        }
+        clearCutoffState();
+    }
+
+    (:full)
+    hidden function clearCutoffState() as Void {
+        _startEpoch = null;
+        _cutoffMarginSec = null;
+        _cutoffTarget = null;
+        _cutoffAlert = 0;
+    }
+
+    (:full)
+    hidden function clearCutoff() as Void {
+        _cutoffMarginSec = null;
+        _cutoffTarget = null;
+        _cutoffAlert = 0;
+    }
+
+    (:full)
+    hidden function updateCutoff(info as Activity.Info) as Void {
+        var plan = _cutoffPlan;
+        if (plan == null) {
+            _cutoffMarginSec = null;
+            return;
+        }
+        var idx = plan.find(_name);
+        if (idx == null || _etaSec == null) {
+            clearCutoff();
+            return;
+        }
+        var now = Time.now().value();
+        var start = _startEpoch;
+        if (start == null) {
+            var timer = info.timerTime;
+            if (timer != null && (info.timerState == Activity.TIMER_STATE_ON || timer > 0)) {
+                start = now - timer / 1000;
+                _startEpoch = start;
+            } else {
+                clearCutoff();
+                return;
+            }
+        }
+        var target = plan.targetEpoch(idx as Number, start as Number);
+        var margin = target - now;
+        _cutoffMarginSec = margin;
+        if (_cutoffTarget != target) {
+            _cutoffTarget = target;
+            _cutoffAlert = 0;
+        }
+        if (info.timerState == Activity.TIMER_STATE_ON) {
+            var state = margin <= 0 ? 2 : (margin <= CUTOFF_WARN_SEC ? 1 : 0);
+            if (state > _cutoffAlert) {
+                _cutoffAlert = state;
+                vibrateCutoff();
+            }
+        }
+    }
+
+    (:full)
+    hidden function vibrateCutoff() as Void {
+        if (Attention has :vibrate) {
+            Attention.vibrate([new Attention.VibeProfile(60, 350)]);
+        }
+    }
+
+    (:full)
+    hidden function cutoffLine() as String? {
+        var m = _cutoffMarginSec;
+        return m == null ? null : _cutoffWord + " " + WpUtil.marginText(m);
+    }
+
+    (:full)
+    hidden function cutoffShort() as String? {
+        var m = _cutoffMarginSec;
+        if (m == null) {
+            return null;
+        }
+        var a = m < 0 ? -m : m;
+        var mins = (a + 30) / 60;
+        return "C" + (m < 0 ? "-" : "+") + mins.format("%02d");
+    }
+
+    (:full)
+    hidden function cutoffColor(bg as Graphics.ColorType) as Graphics.ColorType {
+        var m = _cutoffMarginSec;
+        if (m == null) {
+            return bg == Graphics.COLOR_BLACK ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
+        }
+        if (m <= 0) {
+            return bg == Graphics.COLOR_BLACK ? Graphics.COLOR_RED : Graphics.COLOR_DK_RED;
+        }
+        if (m <= CUTOFF_WARN_SEC) {
+            return Graphics.COLOR_ORANGE;
+        }
+        return bg == Graphics.COLOR_BLACK ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
     }
 
     // [name, course metres, time] of the next profile point, or null when the profile doesn't
@@ -332,11 +455,15 @@ class WaypointEtaView extends WatchUi.DataField {
         var arriveW = dc.getTextWidthInPixels(arriveSide, Graphics.FONT_XTINY) + 4;
         var sideW = unitW > arriveW ? unitW : arriveW;
         var lineH = dc.getFontHeight(Graphics.FONT_XTINY);
+        var cutoffText = cutoffLine();
+        var cutoffShortText = cutoffShort();
+        var showCutoffLine = cutoffText != null && h >= 120;
         var label = "WPT ETA";
         var name = _name;
         if (eta != null) {
             label = (_usingProfile ? "P " : "~ ") + (name != null ? name : "WPT");
-            label = fitText(dc, label, "", maxW, LABEL_FONT);
+            var suffix = cutoffShortText != null && !showCutoffLine ? " " + cutoffShortText : "";
+            label = fitText(dc, label, suffix, maxW, LABEL_FONT);
         }
 
         // the list only on a field of its own (a data screen with one field); smaller fields get the countdown
@@ -371,8 +498,12 @@ class WaypointEtaView extends WatchUi.DataField {
             return;
         }
         drawTimeWithArrival(dc, w / 2, h * 0.55, f[withExtras], main, unit, arriveSide, timeColor, dot);
-        // the word while learning, when there's room for it under the number (the grey digits say it anyway)
-        if (learning && h * 0.55 + dc.getFontHeight(f[withExtras]) * 0.4 + lineH < bottomY + lineH * 0.5 && h >= 120) {
+        // the cutoff under the number, when there's room; the short suffix in the label otherwise
+        if (cutoffText != null && showCutoffLine) {
+            var ct = fitText(dc, cutoffText, "", maxW, Graphics.FONT_TINY);
+            drawLine(dc, w / 2, bottomY, ct, cutoffColor(bg), null, Graphics.FONT_TINY);
+        } else if (learning && h * 0.55 + dc.getFontHeight(f[withExtras]) * 0.4 + lineH < bottomY + lineH * 0.5 && h >= 120) {
+            // the word while learning, when there's room for it under the number (the grey digits say it anyway)
             drawLine(dc, w / 2, bottomY, _learningWord, grey, null, Graphics.FONT_XTINY);
         }
     }
@@ -387,7 +518,8 @@ class WaypointEtaView extends WatchUi.DataField {
     (:full)
     hidden function drawList(dc as Graphics.Dc, w as Number, h as Number, main as String, unit as String,
             arriveSide as String, label as String, learning as Boolean, round as Boolean) as Boolean {
-        if (_thenName == null && _minorCount == 0) {
+        var cut = cutoffLine();
+        if (_thenName == null && _minorCount == 0 && cut == null) {
             return false;
         }
         var f = fonts();
@@ -399,22 +531,31 @@ class WaypointEtaView extends WatchUi.DataField {
         var sideW = unitW > arriveW ? unitW : arriveW;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var budget = h >= 400 ? 4 : 2;
+        var hasCut = cut != null ? 1 : 0;
+        var lines = budget - hasCut;
         var minors = _minorNames.size();
-        var m = minors < budget ? minors : budget;
+        var m = minors < lines ? minors : lines;
         var thens = _thenName != null && _thenSec != null ? (_then2Name != null && _then2Sec != null ? 2 : 1) : 0;
-        var t = budget - m < thens ? budget - m : thens;
-        var note = learning && m + t < budget ? 1 : 0;
+        var t = lines - m < thens ? lines - m : thens;
+        var note = learning && m + t < lines ? 1 : 0;
         var maxW = w * (round ? 0.72 : 0.94);
         var lh = dc.getFontHeight(LINE_FONT);
         var labelH = dc.getFontHeight(LABEL_FONT);
         while (true) {
-            var small = m + t + note;
+            var small = m + t + note + hasCut;
             // the number font's top and bottom padding may overlap the lines around it
             var avail = (h * 0.86 - small * lh - labelH) / 0.75;
             var fi = fitFont(dc, main, maxW - sideW - dotW, avail, LIST_FIRST_FONT);
             if (fi <= MIN_FONT_WITH_EXTRAS) {
                 var bigH = dc.getFontHeight(f[fi]) * 0.75;
                 var top = (h - small * lh - labelH - bigH) / 2.0;
+                if (hasCut > 0) {
+                    var cy = top + lh / 2.0;
+                    var ccw = chordW(w, h, cy, round);
+                    var clf = lineFont(dc, cut as String, ccw);
+                    drawLine(dc, w / 2, cy, fitText(dc, cut as String, "", ccw, clf), cutoffColor(bg), null, clf);
+                    top += lh;
+                }
                 for (var j = 0; j < m; j++) {
                     var y = top + lh / 2.0;
                     var tail = " " + _inWord + " " + WpUtil.etaHm(_minorSecs[j]);
@@ -461,7 +602,7 @@ class WaypointEtaView extends WatchUi.DataField {
                 note = 0;
             } else if (t > 0) {
                 t--;
-            } else if (m > 1) {
+            } else if (m > (hasCut > 0 ? 0 : 1)) {
                 m--;
             } else {
                 return false;
@@ -595,6 +736,33 @@ class WaypointEtaView extends WatchUi.DataField {
 
     (:lite)
     hidden function updateList(scale as Float) as Void {
+    }
+
+    (:lite)
+    hidden function loadCutoff() as Void {
+    }
+
+    (:lite)
+    hidden function clearCutoffState() as Void {
+    }
+
+    (:lite)
+    hidden function updateCutoff(info as Activity.Info) as Void {
+    }
+
+    (:lite)
+    hidden function cutoffLine() as String? {
+        return null;
+    }
+
+    (:lite)
+    hidden function cutoffShort() as String? {
+        return null;
+    }
+
+    (:lite)
+    hidden function cutoffColor(bg as Graphics.ColorType) as Graphics.ColorType {
+        return bg == Graphics.COLOR_BLACK ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
     }
 
     (:lite)

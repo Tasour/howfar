@@ -2,6 +2,9 @@
     <setting propertyKey="@Properties.courseProfile" title="@Strings.CourseProfileTitle">
         <settingConfig type="alphaNumeric"/>
     </setting>
+    <setting propertyKey="@Properties.cutoffPlan" title="@Strings.CutoffPlanTitle">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
     <setting propertyKey="@Properties.resetModel" title="@Strings.ResetModelTitle">
         <settingConfig type="boolean"/>
     </setting>

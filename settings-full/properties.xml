@@ -1,4 +1,5 @@
 <properties>
     <property id="courseProfile" type="string"></property>
+    <property id="cutoffPlan" type="string"></property>
     <property id="resetModel" type="boolean">false</property>
 </properties>

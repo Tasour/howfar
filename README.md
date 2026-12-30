@@ -15,6 +15,7 @@ While you follow a course:
 - **the next checkpoint**, with **P** when it knows every climb and descent to it, or **~** when it only knows the height difference
 - **the time to get there** while you keep moving (time stopped at aid stations isn't counted), with a coloured dot for how far off it may be
 - **the time of day you'll arrive**
+- **the cutoff margin** when a cutoff plan is set: `cutoff +05 min` (amber within 10 minutes, red once past), with a vibration when the warning is crossed and another when the cutoff is missed
 
 On a data screen of its own, with a course profile, it also lists the points around the checkpoint in the order you meet them: minor points on the way (climb tops, huts, your own) with their time from now, and the next main checkpoints with each leg's moving time. On a smaller field it shows just the countdown.
 
@@ -25,6 +26,28 @@ Nothing to set up: it learns your pace on every slope while you run and keeps le
 Free in the **[Garmin Connect IQ Store](https://apps.garmin.com/apps/e34840a9-6cd4-4ea6-96b0-051edeb0db73)**: search for *HowFar* in the Connect IQ Store in the Garmin Connect app (or the Connect IQ app), install, and sync your watch. Then add it to a data screen of your Trail Run activity.
 
 Works on the **fēnix 5 Plus**, **5X** and **5X Plus**, **fēnix 6 Pro** (6S and 6X too), **fēnix 7**, **8** and **9** (Pro and Solar too), **fēnix E**, **epix (Gen 2)** and **epix Pro (Gen 2)**, **Enduro 2**, **3** and **4**, **Forerunner 945**, **955**, **965** and **970**, **MARQ** and **Venu X1**. Older watches with less memory get a **lite version**, without the course profile: the first **Enduro**, **fēnix 5**, **5S**, **6** and **6S**, **Forerunner 935** and **Instinct 2** (2S, 2X and Crossover too). Other Forerunner, vívoactive, Venu and Instinct models don't give apps the course's next point, so HowFar can't run on them. Without the store, the [latest release](https://github.com/howfar-garmin/howfar/releases/latest) has a file per watch to copy over USB (that way it has no settings).
+
+## Cutoffs (fork addition)
+
+In the field's settings, next to the course profile, paste a cutoff plan:
+
+```
+CP1|16:00; Chat|+4:30; Finish|23:30
+```
+
+- `Name|HH:MM` is a local clock time; hours 24 and up cross midnight (`25:30` = 1:30 am).
+- `Name|+H:MM` is relative to the activity start (watch timer).
+- Names are matched case-insensitively, like course points; a leading `+` (minor point marker) is ignored.
+- The margin is shown for the point HowFar is counting down to, and uses the same learned ETA as the
+  countdown. No network, no new permission.
+
+The feature is full-build only (the 32 KB lite build keeps its original countdown). To build for a
+single device when the SDK only has that device installed, use `fr955.jungle` (or the regular
+`monkey.jungle` with the full SDK):
+
+```bash
+monkeyc -d fr955 -f fr955.jungle -y developer_key.der -o bin/howfar-fr955.prg -r
+```
 
 ## Prepare a race (optional)
 
