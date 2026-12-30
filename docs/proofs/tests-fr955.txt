@@ -1,0 +1,44 @@
+$ monkeyc ... -r (fr955)
+BUILD SUCCESSFUL
+
+$ monkeyc ... --unit-test
+BUILD SUCCESSFUL
+
+testBinIndex                        PASS
+testFormatDuration                  PASS
+testDefaultCurve                    PASS
+testInterpolation                   PASS
+testSteepClimbFromGentlerOne        PASS
+testSteepClimbsShareOneClimbRate    PASS
+testPriorCap                        PASS
+testFormFactor                      PASS
+testProfileTime                     PASS
+testTrackerRecoversGrade            PASS
+testTrackerSlowClimbIsMoving        PASS
+testTrackerStop                     PASS
+testTrackerDriftNotLearned          PASS
+testTrackerShortStop                PASS
+testFatigueNotStuckOnSlowStart      PASS
+testLayerAveragesPace               PASS
+testCourseScale                     PASS
+testTimeScalesDistanceAndGrade      PASS
+testOlderRunObservationsFade        PASS
+testNamesMatch                      PASS
+testProfileRepeatedNames            PASS
+testProfilePlacesUnknownPoint       PASS
+testProfileSkipsPointsTheWatchLacks PASS
+testProfileRepeatedNameThatFits     PASS
+testProfileLongerWatchCourse        PASS
+testProfileMismatch                 PASS
+testProfileFollowingPoint           PASS
+testProfileCountsDownToItsOwnPoints PASS
+testProfileMinorPointOnTheWay       PASS
+testProfileReadInSteps              PASS
+testProfileSkipsMalformedEntries    PASS
+testProfileGradesToHalfPercent      PASS
+testMarginText                      PASS
+testCutoffPlanParsesAndMatches      PASS
+testCutoffTargetEpoch               PASS
+testProfileOneSecondsWork           PASS
+Ran 36 tests
+PASSED (passed=36, failed=0, errors=0)
