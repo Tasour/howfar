@@ -1,4 +1,6 @@
 <strings>
+    <string id="AppName">HowFar</string>
+    <string id="AppNameBeta">HowFar beta</string>
     <string id="CourseProfileTitle">Profilo del percorso</string>
     <string id="ResetModelTitle">Dimentica quanto imparato dalle corse passate</string>
     <string id="CutoffPlanTitle">Limiti orari (Nome|HH:MM;...)</string>
